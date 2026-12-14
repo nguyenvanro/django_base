@@ -1,21 +1,6 @@
+import os
 
-from .base import *
+from .deployed import *  # noqa: F403
 
-DEBUG = False
-
-ALLOWED_HOSTS = [
-    "uat.example.com",
-]
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": "uat_db",
-        "USER": "uat_user",
-        "PASSWORD": "uat_password",
-        "HOST": "localhost",
-        "PORT": "5432",
-    }
-}
-
-SECURE_SSL_REDIRECT = False
+ENABLE_API_DOCS = True
+SECURE_HSTS_SECONDS = int(os.getenv("HSTS_SECONDS", "300"))

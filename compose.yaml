@@ -1,0 +1,40 @@
+# Local development only. PostgreSQL is not published on the host.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: django_dev
+      POSTGRES_USER: django
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U django -d django_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: django_dev
+      DB_USER: django
+      DB_PASSWORD: local-only
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_SSLMODE: disable
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./apps:/app/apps
+      - ./config:/app/config
+      - ./manage.py:/app/manage.py:ro
+
+volumes:
+  pgdata:
